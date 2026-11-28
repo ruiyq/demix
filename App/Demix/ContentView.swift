@@ -279,17 +279,25 @@ struct ContentView: View {
           .transition(.opacity)
         }
 
-        if model.karaokeEnabled {
-          VStack(alignment: .leading, spacing: 10) {
-            volumeRow("麦克风", icon: "mic.fill", value: $model.micVolume)
-            volumeRow("伴奏", icon: "music.note", value: $model.accompanimentVolume)
+        VStack(alignment: .leading, spacing: 10) {
+          volumeRow(
+            "模型·\(model.outputVolumeTitle)",
+            icon: model.outputVolumeIcon,
+            value: $model.outputVolume
+          )
+          volumeRow("麦克风", icon: "mic.fill", value: $model.micVolume)
+          if !model.karaokeEnabled {
+            Text("麦克风音量在开启卡拉 OK 后生效")
+              .font(.caption2)
+              .foregroundStyle(.white.opacity(0.35))
+          }
+          if model.karaokeEnabled {
             Text(model.karaokeLatencyText)
               .font(.system(.caption2, design: .monospaced))
               .foregroundStyle(
                 model.karaokeUsesBluetooth ? Color.orange : .white.opacity(0.4)
               )
           }
-          .transition(.opacity)
         }
 
         if model.karaokeEnabled && model.karaokeUsesBluetooth {
@@ -393,7 +401,7 @@ struct ContentView: View {
       Text(title)
         .font(.caption2)
         .foregroundStyle(.white.opacity(0.7))
-        .frame(width: 36, alignment: .leading)
+        .frame(width: 68, alignment: .leading)
       Slider(value: value, in: 0...1)
         .tint(.purple)
       Text("\(Int((value.wrappedValue * 100).rounded()))%")

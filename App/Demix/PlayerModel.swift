@@ -62,6 +62,7 @@ final class PlayerModel: ObservableObject {
   @Published var karaokeInputRouteName = "—"
   @Published var karaokeUsesBluetoothInput = false
   @Published var karaokeOutputLatency: Double = 0
+  @Published var karaokeInputLatency: Double = 0
   @Published var micLevel: Float = 0
   @Published var micVolume: Float {
     didSet {
@@ -69,11 +70,28 @@ final class PlayerModel: ObservableObject {
       UserDefaults.standard.set(micVolume, forKey: "karaoke.micVolume")
     }
   }
-  @Published var accompanimentVolume: Float {
+  @Published var outputVolume: Float {
     didSet {
-      engine?.setAccompanimentVolume(accompanimentVolume)
-      UserDefaults.standard.set(
-        accompanimentVolume, forKey: "karaoke.accompanimentVolume")
+      engine?.setOutputVolume(outputVolume)
+      UserDefaults.standard.set(outputVolume, forKey: "output.volume")
+    }
+  }
+
+  /// The model-output slider follows the selected stem. It is not a karaoke
+  /// setting: original/vocals/accompaniment all use it, and it stays visible.
+  var outputVolumeTitle: String {
+    switch selectedStem {
+    case .original: return "原声"
+    case .vocals: return "人声"
+    case .accompaniment: return "伴奏"
+    }
+  }
+
+  var outputVolumeIcon: String {
+    switch selectedStem {
+    case .original: return "waveform"
+    case .vocals: return "mic.fill"
+    case .accompaniment: return "music.note"
     }
   }
 
@@ -103,15 +121,19 @@ final class PlayerModel: ObservableObject {
 
     let defaults = UserDefaults.standard
     micVolume = defaults.object(forKey: "karaoke.micVolume") as? Float ?? 0.9
-    accompanimentVolume =
-      defaults.object(forKey: "karaoke.accompanimentVolume") as? Float ?? 1.0
+    outputVolume =
+      defaults.object(forKey: "output.volume") as? Float
+      ?? defaults.object(forKey: "karaoke.accompanimentVolume") as? Float
+      ?? 1.0
 
     let environment = ProcessInfo.processInfo.environment
     if let value = environment["DEMIX_MIC_VOLUME"], let volume = Float(value) {
       micVolume = volume
     }
-    if let value = environment["DEMIX_ACC_VOLUME"], let volume = Float(value) {
-      accompanimentVolume = volume
+    if let value = environment["DEMIX_OUTPUT_VOLUME"] ?? environment["DEMIX_ACC_VOLUME"],
+      let volume = Float(value)
+    {
+      outputVolume = volume
     }
 
     let available = SeparationModelChoice.available
@@ -125,7 +147,7 @@ final class PlayerModel: ObservableObject {
     modelMissing = available.isEmpty
 
     engine?.setMicVolume(micVolume)
-    engine?.setAccompanimentVolume(accompanimentVolume)
+    engine?.setOutputVolume(outputVolume)
 
     if let requested = ProcessInfo.processInfo.environment["DEMIX_STEM"],
       let stem = OutputStem(rawValue: requested)
@@ -149,6 +171,7 @@ final class PlayerModel: ObservableObject {
         self.karaokeUsesBluetoothInput = self.karaokeEnabled
           && (self.engine?.isBluetoothInput ?? false)
         self.karaokeOutputLatency = self.engine?.outputLatencySeconds ?? 0
+        self.karaokeInputLatency = self.engine?.inputLatencySeconds ?? 0
       }
     }
 
@@ -194,8 +217,11 @@ final class PlayerModel: ObservableObject {
   var isHTDemucs: Bool { selectedModel == .htdemucs }
 
   var karaokeLatencyText: String {
-    let ms = Int((karaokeOutputLatency * 1000).rounded())
-    return "输入：\(karaokeInputRouteName) · 输出：\(karaokeRouteName) · 约 \(ms) ms"
+    let inMs = Int((karaokeInputLatency * 1000).rounded())
+    let outMs = Int((karaokeOutputLatency * 1000).rounded())
+    return
+      "输入：\(karaokeInputRouteName) · 输出：\(karaokeRouteName) · "
+      + "in \(inMs) ms / out \(outMs) ms"
   }
 
   var missingModelHint: String {
@@ -434,6 +460,7 @@ final class PlayerModel: ObservableObject {
         karaokeInputRouteName = "—"
         karaokeUsesBluetoothInput = false
         karaokeOutputLatency = 0
+        karaokeInputLatency = 0
         micLevel = 0
       } catch {
         lastError = "关闭麦克风失败：\(error.localizedDescription)"
@@ -460,7 +487,7 @@ final class PlayerModel: ObservableObject {
           self.stop()
           try engine.setKaraoke(true)
           engine.setMicVolume(self.micVolume)
-          engine.setAccompanimentVolume(self.accompanimentVolume)
+          engine.setOutputVolume(self.outputVolume)
           self.karaokeEnabled = true
           self.karaokeUsesSpeaker = engine.isOutputSpeaker
           self.karaokeUsesBluetooth = engine.isBluetoothOutput
@@ -468,6 +495,7 @@ final class PlayerModel: ObservableObject {
           self.karaokeInputRouteName = engine.inputRouteName
           self.karaokeUsesBluetoothInput = engine.isBluetoothInput
           self.karaokeOutputLatency = engine.outputLatencySeconds
+          self.karaokeInputLatency = engine.inputLatencySeconds
           // Karaoke means the user sings the melody: default to the bed.
           self.selectedStem = .accompaniment
           engine.select(.accompaniment)

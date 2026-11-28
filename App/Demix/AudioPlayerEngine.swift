@@ -2,6 +2,10 @@ import AVFoundation
 import DemixCore
 import Foundation
 
+#if os(macOS)
+  import CoreAudio
+#endif
+
 /// Two player nodes fed with the same timeline. Only one is audible at a time,
 /// so switching between vocals and accompaniment does not restart playback.
 final class AudioPlayerEngine {
@@ -24,6 +28,9 @@ final class AudioPlayerEngine {
   private var lastPlayedSeconds: Double = 0
   private var micAttached = false
   private var micPlayerAttached = false
+  private var captureEngine: AVAudioEngine?
+  private var micSink: AVAudioSinkNode?
+  private var micFormat: AVAudioFormat?
   private var micConverter: AVAudioConverter?
   private var routeObserver: NSObjectProtocol?
   private var configObserver: NSObjectProtocol?
@@ -31,7 +38,8 @@ final class AudioPlayerEngine {
   private var micGain: Float = 0.9
   private var micTick = 0
   private var mixTick = 0
-  private var accompanimentGain: Float = 1
+  private var outputGain: Float = 1
+  private var lastLevelUpdate: UInt64 = 0
 
   private(set) var karaokeEnabled = false
   var onMicLevel: ((Float) -> Void)?
@@ -66,14 +74,21 @@ final class AudioPlayerEngine {
     engine.attach(accompanimentPlayer)
     engine.attach(vocalsMixer)
     engine.attach(accompanimentMixer)
+    engine.attach(micMixer)
+    engine.attach(micPlayer)
 
     engine.connect(vocalsPlayer, to: vocalsMixer, format: format)
     engine.connect(accompanimentPlayer, to: accompanimentMixer, format: format)
     engine.connect(vocalsMixer, to: engine.mainMixerNode, format: format)
     engine.connect(accompanimentMixer, to: engine.mainMixerNode, format: format)
+    engine.connect(micPlayer, to: micMixer, format: format)
+    engine.connect(micMixer, to: engine.mainMixerNode, format: format)
 
     vocalsMixer.outputVolume = 1
     accompanimentMixer.outputVolume = 0
+    micMixer.outputVolume = 0
+    micAttached = true
+    micPlayerAttached = true
 
     engine.prepare()
     try engine.start()
@@ -186,7 +201,8 @@ final class AudioPlayerEngine {
     #if os(iOS)
       return AVAudioSession.sharedInstance().currentRoute.outputs.first?.portName ?? "—"
     #else
-      return "—"
+      let device = Self.defaultAudioDevice(kAudioHardwarePropertyDefaultOutputDevice)
+      return device == 0 ? "—" : Self.audioDeviceName(device)
     #endif
   }
 
@@ -199,7 +215,8 @@ final class AudioPlayerEngine {
         bluetoothPorts.contains($0.portType.rawValue)
       }
     #else
-      return false
+      let device = Self.defaultAudioDevice(kAudioHardwarePropertyDefaultOutputDevice)
+      return Self.audioDeviceTransport(device).hasPrefix("Bluetooth")
     #endif
   }
 
@@ -207,7 +224,8 @@ final class AudioPlayerEngine {
     #if os(iOS)
       return AVAudioSession.sharedInstance().currentRoute.inputs.first?.portName ?? "—"
     #else
-      return "—"
+      let device = Self.defaultAudioDevice(kAudioHardwarePropertyDefaultInputDevice)
+      return device == 0 ? "—" : Self.audioDeviceName(device)
     #endif
   }
 
@@ -215,7 +233,8 @@ final class AudioPlayerEngine {
     #if os(iOS)
       return AVAudioSession.sharedInstance().currentRoute.inputs.first?.portType.rawValue ?? "—"
     #else
-      return "—"
+      let device = Self.defaultAudioDevice(kAudioHardwarePropertyDefaultInputDevice)
+      return Self.audioDeviceTransport(device)
     #endif
   }
 
@@ -223,17 +242,18 @@ final class AudioPlayerEngine {
     #if os(iOS)
       return inputPortType.hasPrefix("Bluetooth")
     #else
-      return false
+      return inputPortType.hasPrefix("Bluetooth")
     #endif
   }
 
-  /// Route output latency reported by AVAudioSession (A2DP/HFP can be
-  /// 100–300 ms; wired/built-in is typically single-digit to tens of ms).
+  /// Route latency. iOS reports it via AVAudioSession; macOS derives it from
+  /// the CoreAudio device buffer + safety offset + hardware latency.
   var outputLatencySeconds: Double {
     #if os(iOS)
       return AVAudioSession.sharedInstance().outputLatency
     #else
-      return 0
+      let device = Self.defaultAudioDevice(kAudioHardwarePropertyDefaultOutputDevice)
+      return Self.audioDeviceLatency(device, scope: kAudioObjectPropertyScopeOutput)
     #endif
   }
 
@@ -241,16 +261,114 @@ final class AudioPlayerEngine {
     #if os(iOS)
       return AVAudioSession.sharedInstance().inputLatency
     #else
-      return 0
+      let device = Self.defaultAudioDevice(kAudioHardwarePropertyDefaultInputDevice)
+      return Self.audioDeviceLatency(device, scope: kAudioObjectPropertyScopeInput)
     #endif
   }
+
+  #if os(macOS)
+    private static func defaultAudioDevice(
+      _ selector: AudioObjectPropertySelector
+    ) -> AudioDeviceID {
+      var device = AudioDeviceID(0)
+      var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+      var address = AudioObjectPropertyAddress(
+        mSelector: selector,
+        mScope: kAudioObjectPropertyScopeGlobal,
+        mElement: kAudioObjectPropertyElementMain
+      )
+      let status = AudioObjectGetPropertyData(
+        AudioObjectID(kAudioObjectSystemObject),
+        &address,
+        0,
+        nil,
+        &size,
+        &device
+      )
+      return status == noErr ? device : 0
+    }
+
+    private static func audioDeviceName(_ device: AudioDeviceID) -> String {
+      guard device != 0 else { return "—" }
+      var address = AudioObjectPropertyAddress(
+        mSelector: kAudioObjectPropertyName,
+        mScope: kAudioObjectPropertyScopeGlobal,
+        mElement: kAudioObjectPropertyElementMain
+      )
+      var name: Unmanaged<CFString>?
+      var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+      let status = AudioObjectGetPropertyData(device, &address, 0, nil, &size, &name)
+      guard status == noErr, let name else { return "—" }
+      return name.takeRetainedValue() as String
+    }
+
+    private static func audioDeviceUInt32(
+      _ device: AudioDeviceID,
+      _ selector: AudioObjectPropertySelector,
+      scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal
+    ) -> UInt32 {
+      guard device != 0 else { return 0 }
+      var value: UInt32 = 0
+      var size = UInt32(MemoryLayout<UInt32>.size)
+      var address = AudioObjectPropertyAddress(
+        mSelector: selector,
+        mScope: scope,
+        mElement: kAudioObjectPropertyElementMain
+      )
+      let status = AudioObjectGetPropertyData(device, &address, 0, nil, &size, &value)
+      return status == noErr ? value : 0
+    }
+
+    private static func audioDeviceTransport(_ device: AudioDeviceID) -> String {
+      guard device != 0 else { return "—" }
+      let value = audioDeviceUInt32(device, kAudioDevicePropertyTransportType)
+      switch value {
+      case kAudioDeviceTransportTypeBuiltIn: return "BuiltIn"
+      case kAudioDeviceTransportTypeUSB: return "USB"
+      case kAudioDeviceTransportTypeBluetooth: return "Bluetooth"
+      case kAudioDeviceTransportTypeBluetoothLE: return "BluetoothLE"
+      case kAudioDeviceTransportTypeAggregate: return "Aggregate"
+      case kAudioDeviceTransportTypeVirtual: return "Virtual"
+      default:
+        let bytes = [
+          UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF),
+          UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF),
+        ]
+        return String(bytes: bytes, encoding: .ascii) ?? "?"
+      }
+    }
+
+    private static func audioDeviceLatency(
+      _ device: AudioDeviceID,
+      scope: AudioObjectPropertyScope
+    ) -> Double {
+      guard device != 0 else { return 0 }
+      var rate: Float64 = 0
+      var size = UInt32(MemoryLayout<Float64>.size)
+      var rateAddress = AudioObjectPropertyAddress(
+        mSelector: kAudioDevicePropertyNominalSampleRate,
+        mScope: kAudioObjectPropertyScopeGlobal,
+        mElement: kAudioObjectPropertyElementMain
+      )
+      guard
+        AudioObjectGetPropertyData(device, &rateAddress, 0, nil, &size, &rate) == noErr,
+        rate > 0
+      else {
+        return 0
+      }
+      let latency = audioDeviceUInt32(device, kAudioDevicePropertyLatency, scope: scope)
+      let safety = audioDeviceUInt32(
+        device, kAudioDevicePropertySafetyOffset, scope: scope)
+      let buffer = audioDeviceUInt32(device, kAudioDevicePropertyBufferFrameSize)
+      return Double(latency + safety + buffer) / rate
+    }
+  #endif
 
   /// Mirrors the microphone into the main mixer. `enabled == false` restores
   /// the plain playback session.
   func setKaraoke(_ enabled: Bool) throws {
     guard enabled != karaokeEnabled else { return }
     let wasPlaying = isPlaying
-    if wasPlaying { pause() }
 
     if enabled {
       try configureSession(recording: true)
@@ -259,12 +377,11 @@ final class AudioPlayerEngine {
       // allowed to restart it only while karaoke is enabled.
       karaokeEnabled = true
       do {
-        // Rebuild the graph after the session/category change; without this
-        // the input node has no format (iOS) or never renders (macOS).
-        if engine.isRunning { engine.stop() }
-        engine.reset()
-
-        let input = engine.inputNode
+        // Capture from a separate input-only engine. Touching the playback
+        // engine's input node/resetting its graph can leave vocalsPlayer
+        // without an output IO cycle on macOS.
+        let capture = AVAudioEngine()
+        let input = capture.inputNode
         var inputFormat = input.outputFormat(forBus: 0)
         if inputFormat.channelCount == 0 || inputFormat.sampleRate == 0 {
           inputFormat = input.inputFormat(forBus: 0)
@@ -277,24 +394,37 @@ final class AudioPlayerEngine {
         guard inputFormat.channelCount > 0, inputFormat.sampleRate > 0 else {
           throw KaraokeError.noMicrophone
         }
-        if !micAttached {
-          engine.attach(micMixer)
-          micAttached = true
+
+        let monitorFormat = format
+        micFormat = monitorFormat
+        micConverter = AVAudioConverter(from: inputFormat, to: monitorFormat)
+        let sink = AVAudioSinkNode { [weak self] _, frameCount, audioBufferList in
+          guard
+            let self,
+            let buffer = AVAudioPCMBuffer(
+              pcmFormat: inputFormat,
+              bufferListNoCopy: audioBufferList,
+              deallocator: nil
+            )
+          else {
+            return noErr
+          }
+          buffer.frameLength = frameCount
+          self.consumeMicBuffer(buffer)
+          return noErr
         }
-        if !micPlayerAttached {
-          engine.attach(micPlayer)
-          micPlayerAttached = true
-        }
-        // Connecting inputNode straight to a mixer does not pull audio on
-        // macOS. Capture with a tap and play the converted buffers instead.
-        engine.connect(micPlayer, to: micMixer, format: format)
-        engine.connect(micMixer, to: engine.mainMixerNode, format: nil)
+        capture.attach(sink)
+        capture.connect(input, to: sink, format: inputFormat)
+        capture.prepare()
+        try capture.start()
+        captureEngine = capture
+        micSink = sink
+
         micMixer.outputVolume = micGain
-        micConverter = AVAudioConverter(from: inputFormat, to: format)
-        installMicMeter(inputFormat: inputFormat)
-        engine.prepare()
-        try engine.start()
+        if !engine.isRunning { try engine.start() }
+        micPlayer.stop()
         micPlayer.play()
+        installMixMeter()
         #if os(iOS)
           print(
             "[Demix] karaoke in=\(inputRouteName)[\(inputPortType)] "
@@ -302,27 +432,40 @@ final class AudioPlayerEngine {
               + "inLat=\(String(format: "%.0f", inputLatencySeconds * 1000))ms "
               + "outLat=\(String(format: "%.0f", outputLatencySeconds * 1000))ms")
         #endif
-        debugLog("engine running after enable: \(engine.isRunning)")
+        debugLog(
+          "capture running=\(capture.isRunning) playback running=\(engine.isRunning)")
       } catch {
+        cleanupKaraoke()
+        try? configureSession(recording: false)
         karaokeEnabled = false
         throw error
       }
     } else {
-      removeMicMeter()
-      if engine.isRunning { engine.stop() }
-      engine.reset()
-      micPlayer.stop()
-      engine.disconnectNodeOutput(micPlayer)
-      engine.disconnectNodeOutput(micMixer)
+      cleanupKaraoke()
       micConverter = nil
+      micFormat = nil
       try configureSession(recording: false)
       karaokeEnabled = false
-      engine.prepare()
-      try engine.start()
     }
 
     if wasPlaying { play() }
     onRouteChange?()
+  }
+
+  private func cleanupKaraoke() {
+    if let capture = captureEngine {
+      capture.stop()
+      if let sink = micSink {
+        capture.disconnectNodeInput(sink)
+        capture.detach(sink)
+      }
+      captureEngine = nil
+      micSink = nil
+    }
+    micPlayer.stop()
+    micMixer.outputVolume = 0
+    engine.mainMixerNode.removeTap(onBus: 0)
+    onMicLevel?(0)
   }
 
   private func configureSession(recording: Bool) throws {
@@ -342,15 +485,6 @@ final class AudioPlayerEngine {
     #endif
   }
 
-  private func installMicMeter(inputFormat: AVAudioFormat) {
-    let input = engine.inputNode
-    input.removeTap(onBus: 0)
-    input.installTap(onBus: 0, bufferSize: 512, format: inputFormat) { [weak self] buffer, _ in
-      self?.consumeMicBuffer(buffer)
-    }
-    installMixMeter()
-  }
-
   private func consumeMicBuffer(_ buffer: AVAudioPCMBuffer) {
     if let channels = buffer.floatChannelData {
       let frames = Int(buffer.frameLength)
@@ -366,7 +500,11 @@ final class AudioPlayerEngine {
         }
         let rms = sqrtf(sum / Float(frames * channelCount))
         let level = min(1, rms * 8)
-        onMicLevel?(level)
+        let now = DispatchTime.now().uptimeNanoseconds
+        if now &- lastLevelUpdate >= 50_000_000 {
+          lastLevelUpdate = now
+          onMicLevel?(level)
+        }
         if ProcessInfo.processInfo.environment["DEMIX_DEBUG"] == "1" {
           micTick += 1
           if micTick % 24 == 0 {
@@ -379,9 +517,12 @@ final class AudioPlayerEngine {
     }
 
     guard let converter = micConverter else { return }
-    let ratio = format.sampleRate / buffer.format.sampleRate
+    let targetFormat = micFormat ?? format
+    let ratio = targetFormat.sampleRate / buffer.format.sampleRate
     let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
-    guard let converted = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else {
+    guard
+      let converted = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: capacity)
+    else {
       return
     }
     var error: NSError?
@@ -395,7 +536,9 @@ final class AudioPlayerEngine {
       outStatus.pointee = .haveData
       return buffer
     }
-    if status == .haveData, converted.frameLength > 0 {
+    // In real-time use the converter commonly returns .inputRanDry with valid
+    // trailing frames; dropping those creates periodic clicks/gaps.
+    if status != .error, converted.frameLength > 0 {
       micPlayer.scheduleBuffer(converted)
     }
     if let error {
@@ -443,13 +586,6 @@ final class AudioPlayerEngine {
     }
   }
 
-  private func removeMicMeter() {
-    micMixer.removeTap(onBus: 0)
-    engine.mainMixerNode.removeTap(onBus: 0)
-    engine.inputNode.removeTap(onBus: 0)
-    onMicLevel?(0)
-  }
-
   func select(_ stem: Stem) {
     currentStem = stem
     applyStemVolumes()
@@ -460,18 +596,16 @@ final class AudioPlayerEngine {
     micMixer.outputVolume = micGain
   }
 
-  func setAccompanimentVolume(_ volume: Float) {
-    accompanimentGain = min(max(volume, 0), 1)
-    if currentStem == .accompaniment || currentStem == .original {
-      accompanimentMixer.outputVolume = accompanimentGain
-    }
+  func setOutputVolume(_ volume: Float) {
+    outputGain = min(max(volume, 0), 1)
+    applyStemVolumes()
   }
 
   private func applyStemVolumes() {
     let vocalsTarget: Float =
-      currentStem == .vocals || currentStem == .original ? 1 : 0
+      currentStem == .vocals || currentStem == .original ? outputGain : 0
     let accompanimentTarget: Float =
-      currentStem == .accompaniment || currentStem == .original ? accompanimentGain : 0
+      currentStem == .accompaniment || currentStem == .original ? outputGain : 0
     rampVolume(
       vocalsMixer: vocalsTarget,
       accompanimentMixer: accompanimentTarget

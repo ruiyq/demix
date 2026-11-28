@@ -133,7 +133,7 @@ open -n .build/XcodeBuild/Build/Products/Release/DemixMac.app \
 - **起播条件**：UVR 直连缓冲 1 个步进（4.44 s 内容，iPhone 约 0.6 s wall time）；HTDemucs 1 步（9 s）；Spleeter 默认 2 步。
 - **缓冲不足**：播放自动暂停，补到 1 s 后继续；统计面板显示 RTF 和缓冲 ahead。
 - **整首预渲染**：关闭流式起播，全部处理完再播放；现在主要作为高负载/发热时的兜底。
-- **输出切换**：两路 player 同时调度，只改 mixer 音量，不重启播放；「原声」= 人声与伴奏同时打开。
+- **输出切换**：两路 player 同时调度，只改 mixer 音量，不重启播放；「原声」= 人声与伴奏同时打开。「模型输出」音量滑杆跟随当前选择（原声/人声/伴奏），原声时同时作用于两轨；麦克风音量独立控制再混音。
 
 ### 关键文件
 
@@ -154,20 +154,22 @@ open -n .build/XcodeBuild/Build/Products/Release/DemixMac.app \
 打开 App 里的「麦克风混音（卡拉 OK）」后，信号链是：
 
 ```
-inputNode ──tap──▶ AVAudioConverter（48 kHz 单声道 → 44.1 kHz 立体声）
-                        └──▶ micPlayer ──▶ micMixer ──▶ mainMixer
+captureEngine.inputNode ──AVAudioSinkNode（512 帧）──▶ AVAudioConverter（48 kHz 单声道 → 44.1 kHz 立体声）
+                                                              └──▶ playbackEngine.micPlayer ──▶ micMixer ──▶ mainMixer
 ```
 
-与分离出的伴奏混合播放，并自动切到伴奏轨；麦克风、伴奏各有独立音量滑杆（0–100%，记忆在 `UserDefaults`）。
+采集和播放使用**两个独立的 `AVAudioEngine`**：采集引擎只负责 input + sink，播放引擎负责 stems 和 micPlayer。这样开启/关闭卡拉 OK 不会重排或 reset 播放图，避免 `AVAudioPlayerNode` 抛 `player did not see an IO cycle`。与分离出的伴奏混合播放，并自动切到伴奏轨。
 
-- **不要**把 `inputNode` 直接 connect 到 mixer：在 macOS 上这样不会拉流（tap 不触发、采样恒 0），必须用 tap 抓流再喂 player node。
+「模型输出」滑杆跟随当前输出（原声/人声/伴奏），「麦克风」滑杆只调麦克风再混音；两个滑杆始终可调（0–100%，记忆在 `UserDefaults`），麦克风音量在卡拉 OK 关闭时只保存设置、不产生声音。
+
+- **不要把 `inputNode` 直接 connect 到 mixer**：在 macOS 上这样不会拉流（采样恒 0）。另外 macOS 的 `installTap` 虽然请求 512 帧，实际会按约 4800 帧（48 kHz 下 100 ms）回调，是之前监听延迟过大的主因；现在用 `AVAudioSinkNode`，实测 512 帧。
 - 会话切到 `.playAndRecord`（`defaultToSpeaker` + `allowBluetoothA2DP`），IO buffer 5 ms。
 - **耳机路径不需要 AEC**；外放会啸叫且麦克风会二次拾取伴奏，当前未启用 `setVoiceProcessingEnabled`（VPIO），界面会提示插耳机。
-- 切换会话/连接输入节点会触发 `AVAudioEngineConfigurationChange` 并**停掉 AVAudioEngine**。引擎监听该通知并自动重启，否则表现为“进度条不动、没有声音”（played 恒为 0）。
+- 切换到 `.playAndRecord` 可能触发 `AVAudioEngineConfigurationChange` 并停掉播放引擎；引擎监听该通知并自动重启，否则表现为“进度条不动、没有声音”（played 恒为 0）。
 - **macOS 必须使用正式签名**（`make mac` 现在会用 Apple Development 证书签名）：未签名/ad-hoc 构建无法稳定匹配 TCC 的麦克风授权，表现为采样全 0。首次运行会弹权限框，点“允许”；之后授权按 team + bundle id 保持。`make run-mac` 通过 `open` 启动，让权限记在 App 自己名下。
-- 开启/关闭卡拉 OK 会重排音频图并暂停当前播放，需要再点一次播放。
+- 开启/关闭卡拉 OK 只启动/停止独立的 capture engine，不再暂停或重排播放。
 - 麦克风采集会增加音频线程负载；UVR 直连 CoreML 单窗约 0.2 s，仍有充足余量，但长唱注意发热降频。
-- 麦克风 tap 已降到 512 帧（48 kHz 约 10.7 ms），非蓝牙总延迟约 20–40 ms。**蓝牙 A2DP/HFP 输出本身有 100–300 ms 延迟**，是监听滞后的主因；UI 会显示实际输入/输出路由和 `outputLatency`，建议有线耳机或 LE Audio。
+- sink 实测 512 帧（48 kHz 约 10.7 ms），非蓝牙总延迟约 20–40 ms。若输入是 MacBook 麦克风、输出是 USB 耳机，两个设备时钟不同，建议在系统设置里把输入也切到耳机麦克风，减少抖动/漂移。**蓝牙 A2DP/HFP 输出本身有 100–300 ms 延迟**，是监听滞后的主因；UI 会显示实际输入/输出路由和 `outputLatency`，建议有线耳机或 LE Audio。
 - 当前会话是 `.playAndRecord` + `.defaultToSpeaker` + `.allowBluetoothA2DP`，**没有 `.allowBluetooth`/HFP，也没有 `setPreferredInput`**。因此连接 AirPods 时通常是 **A2DP 输出 + iPhone 内置麦克风**，并不是耳机麦克风；具体以 UI 的“输入：…”为准。若强制用耳机麦克风，需要开 HFP 并 `setPreferredInput`，会切到 8/16 kHz、延迟更高，卡拉 OK 不推荐。
 
 ## HTDemucs 高质量后端（10 s 窗口，可流式）
