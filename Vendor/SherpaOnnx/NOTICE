@@ -1,0 +1,16 @@
+This directory contains a vendored, patched copy of k2-fsa/sherpa-onnx v2.0.2.
+
+Upstream: https://github.com/k2-fsa/sherpa-onnx
+License:  Apache License 2.0 (see LICENSE)
+
+Local changes:
+1. Package.swift was trimmed to expose only the static `sherpa-onnx` product.
+   The package name was changed to `SherpaOnnx` so it matches this directory.
+2. swift-api-examples/SherpaOnnx.swift:
+   Added public initializers to SourceSeparationConfig, its nested Spleeter and
+   Uvr structs, and changed `SourceSeparator.init?(config:)` from internal to
+   public. Upstream v2.0.2 relies on implicit internal initializers, which makes
+   these types impossible to construct from an app module.
+
+No other source changes. If upstream fixes the access level, switch the app
+back to the official package dependency.

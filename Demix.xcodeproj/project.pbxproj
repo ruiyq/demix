@@ -1,0 +1,402 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1E2C309F535A5E24ADDB3464 /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7246F16BDE1CF6C4AC07D978 /* ModelStore.swift */; };
+		4BB91DE4EA9C47D5269865DB /* Models in Resources */ = {isa = PBXBuildFile; fileRef = CB233F268FA18684F12D53B3 /* Models */; };
+		4C5B6D727381DD5477CD57E8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F01A29D98CE691842F8C669 /* ContentView.swift */; };
+		4F7F8EEB17C9F671076465BE /* PlayerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A768FA66FFCAF198309D3E08 /* PlayerModel.swift */; };
+		508E0DCF96F00C6C37750BCF /* AudioPlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45B5A25A177E2E38CDB13688 /* AudioPlayerEngine.swift */; };
+		63B1CAB7FFF482F199B163F0 /* DemixCore in Frameworks */ = {isa = PBXBuildFile; productRef = B6CB50A59AB47B090A46797E /* DemixCore */; };
+		78DDDD034E4C4ACB84FB456F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8D3461393C02B124276138AA /* Assets.xcassets */; };
+		7D64AEF897228EA5619F776B /* DemixApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22B456B999378D015EBAD48D /* DemixApp.swift */; };
+		7EDFFAE670AFDCE8744AC108 /* AudioPlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45B5A25A177E2E38CDB13688 /* AudioPlayerEngine.swift */; };
+		80EE84CDA5398DFD1BF21BA8 /* DemixCore in Frameworks */ = {isa = PBXBuildFile; productRef = 87726351348028C073C023F9 /* DemixCore */; };
+		9A0821C5C730639DD28DACAF /* Models in Resources */ = {isa = PBXBuildFile; fileRef = CB233F268FA18684F12D53B3 /* Models */; };
+		AE187F344191F3678F44BD7E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F01A29D98CE691842F8C669 /* ContentView.swift */; };
+		B30DA56B773B76B6731E924B /* DemixApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22B456B999378D015EBAD48D /* DemixApp.swift */; };
+		BBDBA7A8BA144314EF2931B3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8D3461393C02B124276138AA /* Assets.xcassets */; };
+		E17DC36DC0465ADADAFA7BD0 /* PlayerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A768FA66FFCAF198309D3E08 /* PlayerModel.swift */; };
+		E51F74BCF608D17472BD4AF5 /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7246F16BDE1CF6C4AC07D978 /* ModelStore.swift */; };
+		EFC735FAB4171252B4327F33 /* MicProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EE4B592BBCFBCFEE113BD8 /* MicProbe.swift */; };
+		FCCCF7BF2A637A1C86ACFF7E /* MicProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EE4B592BBCFBCFEE113BD8 /* MicProbe.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0F01A29D98CE691842F8C669 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		22B456B999378D015EBAD48D /* DemixApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemixApp.swift; sourceTree = "<group>"; };
+		22EE4B592BBCFBCFEE113BD8 /* MicProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicProbe.swift; sourceTree = "<group>"; };
+		2CB2F7EF0F6181C749A33665 /* DemixCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DemixCore; path = Packages/DemixCore; sourceTree = SOURCE_ROOT; };
+		45B5A25A177E2E38CDB13688 /* AudioPlayerEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerEngine.swift; sourceTree = "<group>"; };
+		50C78FEADDCE420ECA7B2F14 /* DemixMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DemixMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7246F16BDE1CF6C4AC07D978 /* ModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelStore.swift; sourceTree = "<group>"; };
+		8D3461393C02B124276138AA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8DF01273E5BABFFDCA9B2C40 /* Demix.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Demix.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A768FA66FFCAF198309D3E08 /* PlayerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerModel.swift; sourceTree = "<group>"; };
+		CB233F268FA18684F12D53B3 /* Models */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Models; path = App/Resources/Models; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3EE5FA1C1303B9AB681BCFA1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80EE84CDA5398DFD1BF21BA8 /* DemixCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		911FB4574F3ABDB08958EE47 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				63B1CAB7FFF482F199B163F0 /* DemixCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		902144136C35564DCDE5C5E9 = {
+			isa = PBXGroup;
+			children = (
+				92D03FC7A1207CBD146B1BAA /* App */,
+				C8E62DDE6FD362117FADA409 /* Packages */,
+				C483ED8CCB78B7737B2AA72B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		92D03FC7A1207CBD146B1BAA /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E61929398ADC8B4D6B928023 /* Demix */,
+				F29751B0A5F720D8FABE03E5 /* Resources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C483ED8CCB78B7737B2AA72B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8DF01273E5BABFFDCA9B2C40 /* Demix.app */,
+				50C78FEADDCE420ECA7B2F14 /* DemixMac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C8E62DDE6FD362117FADA409 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				2CB2F7EF0F6181C749A33665 /* DemixCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		E61929398ADC8B4D6B928023 /* Demix */ = {
+			isa = PBXGroup;
+			children = (
+				45B5A25A177E2E38CDB13688 /* AudioPlayerEngine.swift */,
+				0F01A29D98CE691842F8C669 /* ContentView.swift */,
+				22B456B999378D015EBAD48D /* DemixApp.swift */,
+				22EE4B592BBCFBCFEE113BD8 /* MicProbe.swift */,
+				7246F16BDE1CF6C4AC07D978 /* ModelStore.swift */,
+				A768FA66FFCAF198309D3E08 /* PlayerModel.swift */,
+			);
+			path = Demix;
+			sourceTree = "<group>";
+		};
+		F29751B0A5F720D8FABE03E5 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8D3461393C02B124276138AA /* Assets.xcassets */,
+				CB233F268FA18684F12D53B3 /* Models */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3283D3347FFBC72AE970ACC1 /* DemixMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F4ACAC86BBA04A3E57A8A403 /* Build configuration list for PBXNativeTarget "DemixMac" */;
+			buildPhases = (
+				D2CE3926678B3A97C13BB59B /* Sources */,
+				99B7CF7BF7C6E7C80D8A7E81 /* Resources */,
+				911FB4574F3ABDB08958EE47 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DemixMac;
+			packageProductDependencies = (
+				B6CB50A59AB47B090A46797E /* DemixCore */,
+			);
+			productName = DemixMac;
+			productReference = 50C78FEADDCE420ECA7B2F14 /* DemixMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E224F65D38D81E726F7ACDD2 /* Demix */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 228F6AD9089D8643B940F4DB /* Build configuration list for PBXNativeTarget "Demix" */;
+			buildPhases = (
+				0DC5DBA7113F80751E2BC546 /* Sources */,
+				09CD1B733A09B3A15F905A57 /* Resources */,
+				3EE5FA1C1303B9AB681BCFA1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Demix;
+			packageProductDependencies = (
+				87726351348028C073C023F9 /* DemixCore */,
+			);
+			productName = Demix;
+			productReference = 8DF01273E5BABFFDCA9B2C40 /* Demix.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F6E7D298AA656783DAF2FEED /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					3283D3347FFBC72AE970ACC1 = {
+						ProvisioningStyle = Automatic;
+					};
+					E224F65D38D81E726F7ACDD2 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 99E5739E98AD7DA713F8F32E /* Build configuration list for PBXProject "Demix" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 902144136C35564DCDE5C5E9;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				84E3023B3F8E76C228F47665 /* XCLocalSwiftPackageReference "Packages/DemixCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C483ED8CCB78B7737B2AA72B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E224F65D38D81E726F7ACDD2 /* Demix */,
+				3283D3347FFBC72AE970ACC1 /* DemixMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		09CD1B733A09B3A15F905A57 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BBDBA7A8BA144314EF2931B3 /* Assets.xcassets in Resources */,
+				9A0821C5C730639DD28DACAF /* Models in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		99B7CF7BF7C6E7C80D8A7E81 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				78DDDD034E4C4ACB84FB456F /* Assets.xcassets in Resources */,
+				4BB91DE4EA9C47D5269865DB /* Models in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0DC5DBA7113F80751E2BC546 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				508E0DCF96F00C6C37750BCF /* AudioPlayerEngine.swift in Sources */,
+				4C5B6D727381DD5477CD57E8 /* ContentView.swift in Sources */,
+				B30DA56B773B76B6731E924B /* DemixApp.swift in Sources */,
+				EFC735FAB4171252B4327F33 /* MicProbe.swift in Sources */,
+				E51F74BCF608D17472BD4AF5 /* ModelStore.swift in Sources */,
+				4F7F8EEB17C9F671076465BE /* PlayerModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D2CE3926678B3A97C13BB59B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7EDFFAE670AFDCE8744AC108 /* AudioPlayerEngine.swift in Sources */,
+				AE187F344191F3678F44BD7E /* ContentView.swift in Sources */,
+				7D64AEF897228EA5619F776B /* DemixApp.swift in Sources */,
+				FCCCF7BF2A637A1C86ACFF7E /* MicProbe.swift in Sources */,
+				1E2C309F535A5E24ADDB3464 /* ModelStore.swift in Sources */,
+				E17DC36DC0465ADADAFA7BD0 /* PlayerModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0A63B77E238AF28F1105DCB1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		1F331A0A0975FDD2492C4012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		420745CD1CE036471C44E147 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "卡拉 OK 需要采集麦克风，与分离后的伴奏混合播放。";
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = "$(inherited) -framework CoreML -Wl,-undefined,dynamic_lookup";
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.demix.mac;
+				PRODUCT_NAME = DemixMac;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
+		762C67C692F6A8B2518C9AA0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "卡拉 OK 需要采集麦克风，与分离后的伴奏混合播放。";
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = "$(inherited) -framework CoreML -Wl,-undefined,dynamic_lookup";
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.demix.mac;
+				PRODUCT_NAME = DemixMac;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		7FC7CB96259491F359DF37C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Demix;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "卡拉 OK 需要采集麦克风，与分离后的伴奏混合播放。";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				OTHER_LDFLAGS = "$(inherited) -framework CoreML -Wl,-undefined,dynamic_lookup";
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.demix;
+				PRODUCT_NAME = Demix;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B06E3FA9C5F992B477851F1D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Demix;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "卡拉 OK 需要采集麦克风，与分离后的伴奏混合播放。";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				OTHER_LDFLAGS = "$(inherited) -framework CoreML -Wl,-undefined,dynamic_lookup";
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.demix;
+				PRODUCT_NAME = Demix;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		228F6AD9089D8643B940F4DB /* Build configuration list for PBXNativeTarget "Demix" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7FC7CB96259491F359DF37C3 /* Debug */,
+				B06E3FA9C5F992B477851F1D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		99E5739E98AD7DA713F8F32E /* Build configuration list for PBXProject "Demix" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1F331A0A0975FDD2492C4012 /* Debug */,
+				0A63B77E238AF28F1105DCB1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F4ACAC86BBA04A3E57A8A403 /* Build configuration list for PBXNativeTarget "DemixMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				762C67C692F6A8B2518C9AA0 /* Debug */,
+				420745CD1CE036471C44E147 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		84E3023B3F8E76C228F47665 /* XCLocalSwiftPackageReference "Packages/DemixCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DemixCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		87726351348028C073C023F9 /* DemixCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DemixCore;
+		};
+		B6CB50A59AB47B090A46797E /* DemixCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DemixCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F6E7D298AA656783DAF2FEED /* Project object */;
+}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+checkpoints/
+output/
+models/
+dataset/
+*.pt
+*.onnx
+*.wav

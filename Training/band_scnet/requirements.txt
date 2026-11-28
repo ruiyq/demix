@@ -1,0 +1,10 @@
+# PyTorch: install the wheel matching your accelerator first when needed.
+#   CUDA 12.x: pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   macOS MPS: the default PyPI wheel includes MPS.
+torch==2.8.0
+numpy<2
+soundfile>=0.13
+tensorboard>=2.16
+museval>=0.4
+onnx>=1.16
+onnxruntime>=1.18

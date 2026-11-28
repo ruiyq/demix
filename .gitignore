@@ -1,0 +1,40 @@
+# Downloaded model weights and test audio
+App/Resources/Models/**/*.onnx
+App/Resources/Models/**/*.tar.bz2
+App/Resources/Models/**/*.json
+Samples/*.wav
+Samples/*.mp3
+Samples/*.m4a
+
+# Tooling
+Tools/xcodegen
+Tools/xcodegen.zip
+Tools/xcodegen-extract/
+Tools/mdx_proto/mdx_proto
+.build/
+.cache/
+out/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Vendored prebuilt xcframeworks
+Vendor/SherpaOnnx/artifacts/
+
+# Xcode default SYMROOT
+build/
+
+# HTDemucs CoreML package
+App/Resources/Models/htdemucs/
+
+# Training framework artifacts
+Training/**/.venv/
+Training/**/checkpoints/
+Training/**/models/
+Training/**/output/
+Training/**/dataset/
+Training/**/__pycache__/

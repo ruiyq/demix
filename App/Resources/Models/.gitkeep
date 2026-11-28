@@ -1,0 +1,9 @@
+Models are downloaded by scripts/download_models.sh and are not committed.
+
+Expected layout:
+
+  Models/
+    UVR_MDXNET_3_9662.onnx
+    spleeter/
+      vocals.fp16.onnx
+      accompaniment.fp16.onnx
