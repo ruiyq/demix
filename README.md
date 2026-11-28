@@ -16,13 +16,17 @@
 git clone <your-private-repo-url> demix
 cd demix
 
+# 0. 模型权重在 Git LFS 里；如果 clone 时没有自动拉取
+git lfs install
+git lfs pull
+
 # 1. 预编译推理二进制 xcframework（约 350 MB，只需一次）
 bash scripts/download_binaries.sh
 
-# 2. 模型和测试音频（约 60 MB）
+# 2. 测试音频（模型已随仓库提供；脚本会校验并跳过已有模型）
 bash scripts/download_models.sh
 
-# 可选：HTDemucs 高质量后端（约 233 MB）
+# 可选：HTDemucs 高质量后端（已随仓库提供；没有 LFS 时用此脚本拉取）
 bash scripts/download_htdemucs.sh
 
 # 3. 生成 Xcode 工程（仓库里已带 Demix.xcodeproj，改 project.yml 后才需要）
@@ -37,9 +41,10 @@ make install     # 构建 + 自动续签 profile + 安装
 make run         # 安装后启动（手机需解锁）
 ```
 
-> 仓库**不包含**模型权重、`Vendor/SherpaOnnx/artifacts` 里的 xcframework、
-> MUSDB18-HQ、构建产物和 Python venv；这些都由脚本下载/本地生成。
-> 没有 `DEVICE_ID`/`TEAM_ID` 时 `make install` 会给出明确错误。
+> 模型权重通过 **Git LFS** 存放在 `App/Resources/Models/`（UVR 28 MB、Spleeter 2×19 MB、
+> HTDemucs 约 233 MB）；clone 后如果模型为空，执行 `git lfs install && git lfs pull`。
+> `Vendor/SherpaOnnx/artifacts` 里的 xcframework、MUSDB18-HQ、构建产物和 Python venv
+> 仍不包含，由脚本下载/本地生成。没有 `DEVICE_ID`/`TEAM_ID` 时 `make install` 会给出明确错误。
 
 也可以 `open Demix.xcodeproj`，但本机 Xcode 27.2 的 GUI 需要 macOS 26.6（详见下文“真机部署”）；没有 GUI 时上面的 `make` 目标已覆盖全流程。
 
@@ -50,7 +55,8 @@ App 里点“选择歌曲”导入 wav/mp3/m4a。UVR 直连 CoreML EP 首窗约 
 - macOS + Xcode（开发时用 Xcode 27.2 CLI 构建 iOS 26 SDK；Xcode 15 也能构建
   macOS target，详见“真机部署”）。
 - Apple ID / 免费个人 Team 用于真机签名；**不要把 Team ID、UDID、证书提交到仓库**。
-- 模型和 xcframework 不进仓库；首次运行 `download_*` 脚本。
+- 模型权重通过 Git LFS 提供；xcframework 不进仓库，首次运行 `download_binaries.sh`。
+- 没装 Git LFS 时可以先 `brew install git-lfs && git lfs install`，或运行 `download_*` 脚本。
 - 本机没有 iOS 模拟器 runtime，运行 App 需要连接 iPhone。
 
 ### 真机部署

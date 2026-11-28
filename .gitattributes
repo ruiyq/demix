@@ -1,0 +1,5 @@
+# Model weights are large (HTDemucs weight.bin is ~181 MB), so store them in
+# Git LFS. Clone with `git lfs install` first, or run the download scripts.
+App/Resources/Models/**/*.onnx filter=lfs diff=lfs merge=lfs -text
+App/Resources/Models/**/*.mlmodel filter=lfs diff=lfs merge=lfs -text
+App/Resources/Models/**/*.bin filter=lfs diff=lfs merge=lfs -text

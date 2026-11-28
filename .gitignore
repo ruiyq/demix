@@ -1,7 +1,5 @@
-# Downloaded model weights and test audio
-App/Resources/Models/**/*.onnx
+# Download archives and test audio (model weights themselves are tracked via LFS)
 App/Resources/Models/**/*.tar.bz2
-App/Resources/Models/**/*.json
 Samples/*.wav
 Samples/*.mp3
 Samples/*.m4a
@@ -27,9 +25,6 @@ Vendor/SherpaOnnx/artifacts/
 
 # Xcode default SYMROOT
 build/
-
-# HTDemucs CoreML package
-App/Resources/Models/htdemucs/
 
 # Training framework artifacts
 Training/**/.venv/
